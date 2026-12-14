@@ -1,0 +1,15 @@
+{
+  "case": "005_template46_reverse_references",
+  "category": "normal",
+  "description": "Two 1-based MBP references in reverse order.",
+  "rx_datagrams": 1,
+  "feed_a_words": 156,
+  "feed_b_words": 0,
+  "expected_words": 2,
+  "expected_packets": 1,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [
+    100
+  ],
+  "missing_ranges_between_received": []
+}

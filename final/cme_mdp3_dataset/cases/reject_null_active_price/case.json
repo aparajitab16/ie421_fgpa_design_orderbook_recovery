@@ -1,0 +1,16 @@
+{
+  "case": "reject_null_active_price",
+  "category": "reject",
+  "description": "Project strict validation: drop entire malformed datagram.",
+  "rx_datagrams": 3,
+  "feed_a_words": 76,
+  "feed_b_words": 152,
+  "expected_words": 2,
+  "expected_packets": 2,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [
+    100,
+    101
+  ],
+  "missing_ranges_between_received": []
+}

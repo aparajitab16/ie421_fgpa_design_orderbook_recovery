@@ -1,0 +1,17 @@
+{
+  "case": "029_late_a_fills_gap",
+  "category": "reorder",
+  "description": "Mirror of late B case.",
+  "rx_datagrams": 3,
+  "feed_a_words": 76,
+  "feed_b_words": 152,
+  "expected_words": 3,
+  "expected_packets": 3,
+  "comparison": "per_packet_or_arrival_order",
+  "expected_packet_seq_arrival_order": [
+    100,
+    102,
+    101
+  ],
+  "missing_ranges_between_received": []
+}
