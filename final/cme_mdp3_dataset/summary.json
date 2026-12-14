@@ -1,8 +1,0 @@
-{
-  "rx_datagrams": 15311,
-  "feed_a_words": 1172449,
-  "feed_b_words": 1174035,
-  "expected_packets": 8453,
-  "expected_words": 24928,
-  "cases": 311
-}
