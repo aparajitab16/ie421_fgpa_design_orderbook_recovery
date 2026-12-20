@@ -1,0 +1,15 @@
+{
+  "case": "004_multi_instrument_negative_price",
+  "category": "normal",
+  "description": "Second instrument with signed PRICE9.",
+  "rx_datagrams": 1,
+  "feed_a_words": 116,
+  "feed_b_words": 0,
+  "expected_words": 2,
+  "expected_packets": 1,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [
+    100
+  ],
+  "missing_ranges_between_received": []
+}

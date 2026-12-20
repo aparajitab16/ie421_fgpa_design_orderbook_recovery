@@ -1,0 +1,13 @@
+{
+  "case": "reject_only_invalid_order_side",
+  "category": "reject",
+  "description": "Malformed datagram with no valid backup; no output.",
+  "rx_datagrams": 1,
+  "feed_a_words": 76,
+  "feed_b_words": 0,
+  "expected_words": 0,
+  "expected_packets": 0,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [],
+  "missing_ranges_between_received": []
+}

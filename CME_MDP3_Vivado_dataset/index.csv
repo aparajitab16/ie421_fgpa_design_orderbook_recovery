@@ -1,0 +1,312 @@
+case,category,rx_datagrams,feed_a_words,feed_b_words,expected_packets,expected_words,comparison,description
+001_basic_add_change_delete,normal,3,228,0,3,3,strict_order,"One order: add, change, delete."
+002_bid_and_ask_same_group,normal,1,116,0,1,2,strict_order,Two entries in one SBE message.
+003_two_sbe_messages_one_packet,normal,1,140,0,1,2,strict_order,Two SBE roots share one packet seq.
+004_multi_instrument_negative_price,normal,1,116,0,1,2,strict_order,Second instrument with signed PRICE9.
+005_template46_reverse_references,normal,1,156,0,1,2,strict_order,Two 1-based MBP references in reverse order.
+006_mbp_only_keeps_packet_seq,normal,3,228,0,3,3,strict_order,MBP-only Template 46 produces project NO_BOOK_UPDATE.
+007_template47_then_46_same_packet,normal,1,140,0,1,1,strict_order,MBO-only then MBP-only within one CME event.
+008_event_spans_packets,normal,2,152,0,2,2,strict_order,MatchEventIndicator end bit and packet TLAST differ.
+009_full_width_order_id,normal,1,76,0,1,1,strict_order,Order ID exceeds signed 64-bit range.
+010_max_35_entries_single_message,normal,1,1436,0,1,35,strict_order,35 entries in 1436 payload bytes.
+011_large_packet_seq,normal,1,76,0,1,1,strict_order,Packet sequence uses its high bit.
+012_heartbeat_parser,normal,1,22,0,1,1,strict_order,"Standalone v13 AdminHeartbeat12, project NO_BOOK_UPDATE policy."
+020_a_wins_then_b_duplicate,ab,2,76,76,1,1,strict_order,A completes first.
+021_b_wins_then_a_duplicate,ab,2,76,76,1,1,strict_order,B completes first.
+022_simultaneous_duplicate,ab,2,76,76,1,1,strict_order,Both copies offered in same cycle; only one output.
+023_duplicate_within_feed,ab,3,228,0,2,2,strict_order,Duplicate on A itself.
+024_a_missing_b_fills,ab,3,152,76,3,3,strict_order,Only B carries 101.
+025_b_missing_a_fills,ab,3,76,152,3,3,strict_order,Only A carries 101.
+026_both_drop_single,ab,4,152,152,2,2,strict_order,Part 2 sees 100 then 102; 101 is absent.
+027_both_drop_burst,ab,4,228,76,4,4,strict_order,103–109 absent on both feeds.
+028_late_b_fills_gap,reorder,3,152,76,3,3,per_packet_or_arrival_order,102 is complete before 101; agreed policy governs packet order.
+029_late_a_fills_gap,reorder,3,76,152,3,3,per_packet_or_arrival_order,Mirror of late B case.
+030_delayed_duplicate,ab,4,152,152,3,3,strict_order,Already accepted 100 returns after 101 and 102.
+031_stall_single_output,flow,1,76,0,1,1,strict_order,Hold Part 2 TREADY low during first packet delivery.
+032_stall_multi_output,flow,1,156,0,1,3,strict_order,Multi-record packet with output stalls.
+033_bad_copy_good_backup,reject,3,75,152,2,2,strict_order,Truncated first copy must not take seq from valid B.
+034_good_copy_bad_backup,reject,2,76,75,1,1,strict_order,A accepted before malformed B copy.
+reject_message_size_zero,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_message_size_zero,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_message_size_under_header,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_message_size_under_header,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_message_size_beyond_datagram,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_message_size_beyond_datagram,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_root_block_length_short,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_root_block_length_short,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_root_block_length_overrun,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_root_block_length_overrun,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_wrong_schema_id,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_wrong_schema_id,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_group_block_length_short,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_group_block_length_short,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_group_block_length_overrun,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_group_block_length_overrun,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_group_count_overrun,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_group_count_overrun,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_group_count_zero_with_bytes_remaining,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_group_count_zero_with_bytes_remaining,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_invalid_order_action,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_invalid_order_action,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_invalid_order_side,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_invalid_order_side,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_negative_active_quantity,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_negative_active_quantity,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_null_active_price,reject,3,76,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_null_active_price,reject,1,76,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_bad_mbp_reference,reject,3,156,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_bad_mbp_reference,reject,1,156,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_trailing_partial_header,reject,3,77,152,2,2,strict_order,Project strict validation: drop entire malformed datagram.
+reject_only_trailing_partial_header,reject,1,77,0,0,0,strict_order,Malformed datagram with no valid backup; no output.
+reject_second_message_atomic,reject,2,139,140,1,2,strict_order,Truncated second message must not leak first update.
+reject_only_second_message_atomic,reject,1,139,0,0,0,strict_order,No output even though the first message is complete.
+truncate_at_001,truncate,2,1,76,1,1,strict_order,Early TLAST after 1 of 76 bytes; valid backup follows.
+truncate_only_at_001,truncate,1,1,0,0,0,strict_order,Early TLAST after 1 bytes; no valid copy.
+truncate_at_002,truncate,2,2,76,1,1,strict_order,Early TLAST after 2 of 76 bytes; valid backup follows.
+truncate_only_at_002,truncate,1,2,0,0,0,strict_order,Early TLAST after 2 bytes; no valid copy.
+truncate_at_003,truncate,2,3,76,1,1,strict_order,Early TLAST after 3 of 76 bytes; valid backup follows.
+truncate_only_at_003,truncate,1,3,0,0,0,strict_order,Early TLAST after 3 bytes; no valid copy.
+truncate_at_004,truncate,2,4,76,1,1,strict_order,Early TLAST after 4 of 76 bytes; valid backup follows.
+truncate_only_at_004,truncate,1,4,0,0,0,strict_order,Early TLAST after 4 bytes; no valid copy.
+truncate_at_005,truncate,2,5,76,1,1,strict_order,Early TLAST after 5 of 76 bytes; valid backup follows.
+truncate_only_at_005,truncate,1,5,0,0,0,strict_order,Early TLAST after 5 bytes; no valid copy.
+truncate_at_006,truncate,2,6,76,1,1,strict_order,Early TLAST after 6 of 76 bytes; valid backup follows.
+truncate_only_at_006,truncate,1,6,0,0,0,strict_order,Early TLAST after 6 bytes; no valid copy.
+truncate_at_007,truncate,2,7,76,1,1,strict_order,Early TLAST after 7 of 76 bytes; valid backup follows.
+truncate_only_at_007,truncate,1,7,0,0,0,strict_order,Early TLAST after 7 bytes; no valid copy.
+truncate_at_008,truncate,2,8,76,1,1,strict_order,Early TLAST after 8 of 76 bytes; valid backup follows.
+truncate_only_at_008,truncate,1,8,0,0,0,strict_order,Early TLAST after 8 bytes; no valid copy.
+truncate_at_009,truncate,2,9,76,1,1,strict_order,Early TLAST after 9 of 76 bytes; valid backup follows.
+truncate_only_at_009,truncate,1,9,0,0,0,strict_order,Early TLAST after 9 bytes; no valid copy.
+truncate_at_010,truncate,2,10,76,1,1,strict_order,Early TLAST after 10 of 76 bytes; valid backup follows.
+truncate_only_at_010,truncate,1,10,0,0,0,strict_order,Early TLAST after 10 bytes; no valid copy.
+truncate_at_011,truncate,2,11,76,1,1,strict_order,Early TLAST after 11 of 76 bytes; valid backup follows.
+truncate_only_at_011,truncate,1,11,0,0,0,strict_order,Early TLAST after 11 bytes; no valid copy.
+truncate_at_012,truncate,2,12,76,1,1,strict_order,Early TLAST after 12 of 76 bytes; valid backup follows.
+truncate_only_at_012,truncate,1,12,0,0,0,strict_order,Early TLAST after 12 bytes; no valid copy.
+truncate_at_013,truncate,2,13,76,1,1,strict_order,Early TLAST after 13 of 76 bytes; valid backup follows.
+truncate_only_at_013,truncate,1,13,0,0,0,strict_order,Early TLAST after 13 bytes; no valid copy.
+truncate_at_014,truncate,2,14,76,1,1,strict_order,Early TLAST after 14 of 76 bytes; valid backup follows.
+truncate_only_at_014,truncate,1,14,0,0,0,strict_order,Early TLAST after 14 bytes; no valid copy.
+truncate_at_015,truncate,2,15,76,1,1,strict_order,Early TLAST after 15 of 76 bytes; valid backup follows.
+truncate_only_at_015,truncate,1,15,0,0,0,strict_order,Early TLAST after 15 bytes; no valid copy.
+truncate_at_016,truncate,2,16,76,1,1,strict_order,Early TLAST after 16 of 76 bytes; valid backup follows.
+truncate_only_at_016,truncate,1,16,0,0,0,strict_order,Early TLAST after 16 bytes; no valid copy.
+truncate_at_017,truncate,2,17,76,1,1,strict_order,Early TLAST after 17 of 76 bytes; valid backup follows.
+truncate_only_at_017,truncate,1,17,0,0,0,strict_order,Early TLAST after 17 bytes; no valid copy.
+truncate_at_018,truncate,2,18,76,1,1,strict_order,Early TLAST after 18 of 76 bytes; valid backup follows.
+truncate_only_at_018,truncate,1,18,0,0,0,strict_order,Early TLAST after 18 bytes; no valid copy.
+truncate_at_019,truncate,2,19,76,1,1,strict_order,Early TLAST after 19 of 76 bytes; valid backup follows.
+truncate_only_at_019,truncate,1,19,0,0,0,strict_order,Early TLAST after 19 bytes; no valid copy.
+truncate_at_020,truncate,2,20,76,1,1,strict_order,Early TLAST after 20 of 76 bytes; valid backup follows.
+truncate_only_at_020,truncate,1,20,0,0,0,strict_order,Early TLAST after 20 bytes; no valid copy.
+truncate_at_021,truncate,2,21,76,1,1,strict_order,Early TLAST after 21 of 76 bytes; valid backup follows.
+truncate_only_at_021,truncate,1,21,0,0,0,strict_order,Early TLAST after 21 bytes; no valid copy.
+truncate_at_022,truncate,2,22,76,1,1,strict_order,Early TLAST after 22 of 76 bytes; valid backup follows.
+truncate_only_at_022,truncate,1,22,0,0,0,strict_order,Early TLAST after 22 bytes; no valid copy.
+truncate_at_023,truncate,2,23,76,1,1,strict_order,Early TLAST after 23 of 76 bytes; valid backup follows.
+truncate_only_at_023,truncate,1,23,0,0,0,strict_order,Early TLAST after 23 bytes; no valid copy.
+truncate_at_024,truncate,2,24,76,1,1,strict_order,Early TLAST after 24 of 76 bytes; valid backup follows.
+truncate_only_at_024,truncate,1,24,0,0,0,strict_order,Early TLAST after 24 bytes; no valid copy.
+truncate_at_025,truncate,2,25,76,1,1,strict_order,Early TLAST after 25 of 76 bytes; valid backup follows.
+truncate_only_at_025,truncate,1,25,0,0,0,strict_order,Early TLAST after 25 bytes; no valid copy.
+truncate_at_026,truncate,2,26,76,1,1,strict_order,Early TLAST after 26 of 76 bytes; valid backup follows.
+truncate_only_at_026,truncate,1,26,0,0,0,strict_order,Early TLAST after 26 bytes; no valid copy.
+truncate_at_027,truncate,2,27,76,1,1,strict_order,Early TLAST after 27 of 76 bytes; valid backup follows.
+truncate_only_at_027,truncate,1,27,0,0,0,strict_order,Early TLAST after 27 bytes; no valid copy.
+truncate_at_028,truncate,2,28,76,1,1,strict_order,Early TLAST after 28 of 76 bytes; valid backup follows.
+truncate_only_at_028,truncate,1,28,0,0,0,strict_order,Early TLAST after 28 bytes; no valid copy.
+truncate_at_029,truncate,2,29,76,1,1,strict_order,Early TLAST after 29 of 76 bytes; valid backup follows.
+truncate_only_at_029,truncate,1,29,0,0,0,strict_order,Early TLAST after 29 bytes; no valid copy.
+truncate_at_030,truncate,2,30,76,1,1,strict_order,Early TLAST after 30 of 76 bytes; valid backup follows.
+truncate_only_at_030,truncate,1,30,0,0,0,strict_order,Early TLAST after 30 bytes; no valid copy.
+truncate_at_031,truncate,2,31,76,1,1,strict_order,Early TLAST after 31 of 76 bytes; valid backup follows.
+truncate_only_at_031,truncate,1,31,0,0,0,strict_order,Early TLAST after 31 bytes; no valid copy.
+truncate_at_032,truncate,2,32,76,1,1,strict_order,Early TLAST after 32 of 76 bytes; valid backup follows.
+truncate_only_at_032,truncate,1,32,0,0,0,strict_order,Early TLAST after 32 bytes; no valid copy.
+truncate_at_033,truncate,2,33,76,1,1,strict_order,Early TLAST after 33 of 76 bytes; valid backup follows.
+truncate_only_at_033,truncate,1,33,0,0,0,strict_order,Early TLAST after 33 bytes; no valid copy.
+truncate_at_034,truncate,2,34,76,1,1,strict_order,Early TLAST after 34 of 76 bytes; valid backup follows.
+truncate_only_at_034,truncate,1,34,0,0,0,strict_order,Early TLAST after 34 bytes; no valid copy.
+truncate_at_035,truncate,2,35,76,1,1,strict_order,Early TLAST after 35 of 76 bytes; valid backup follows.
+truncate_only_at_035,truncate,1,35,0,0,0,strict_order,Early TLAST after 35 bytes; no valid copy.
+truncate_at_036,truncate,2,36,76,1,1,strict_order,Early TLAST after 36 of 76 bytes; valid backup follows.
+truncate_only_at_036,truncate,1,36,0,0,0,strict_order,Early TLAST after 36 bytes; no valid copy.
+truncate_at_037,truncate,2,37,76,1,1,strict_order,Early TLAST after 37 of 76 bytes; valid backup follows.
+truncate_only_at_037,truncate,1,37,0,0,0,strict_order,Early TLAST after 37 bytes; no valid copy.
+truncate_at_038,truncate,2,38,76,1,1,strict_order,Early TLAST after 38 of 76 bytes; valid backup follows.
+truncate_only_at_038,truncate,1,38,0,0,0,strict_order,Early TLAST after 38 bytes; no valid copy.
+truncate_at_039,truncate,2,39,76,1,1,strict_order,Early TLAST after 39 of 76 bytes; valid backup follows.
+truncate_only_at_039,truncate,1,39,0,0,0,strict_order,Early TLAST after 39 bytes; no valid copy.
+truncate_at_040,truncate,2,40,76,1,1,strict_order,Early TLAST after 40 of 76 bytes; valid backup follows.
+truncate_only_at_040,truncate,1,40,0,0,0,strict_order,Early TLAST after 40 bytes; no valid copy.
+truncate_at_041,truncate,2,41,76,1,1,strict_order,Early TLAST after 41 of 76 bytes; valid backup follows.
+truncate_only_at_041,truncate,1,41,0,0,0,strict_order,Early TLAST after 41 bytes; no valid copy.
+truncate_at_042,truncate,2,42,76,1,1,strict_order,Early TLAST after 42 of 76 bytes; valid backup follows.
+truncate_only_at_042,truncate,1,42,0,0,0,strict_order,Early TLAST after 42 bytes; no valid copy.
+truncate_at_043,truncate,2,43,76,1,1,strict_order,Early TLAST after 43 of 76 bytes; valid backup follows.
+truncate_only_at_043,truncate,1,43,0,0,0,strict_order,Early TLAST after 43 bytes; no valid copy.
+truncate_at_044,truncate,2,44,76,1,1,strict_order,Early TLAST after 44 of 76 bytes; valid backup follows.
+truncate_only_at_044,truncate,1,44,0,0,0,strict_order,Early TLAST after 44 bytes; no valid copy.
+truncate_at_045,truncate,2,45,76,1,1,strict_order,Early TLAST after 45 of 76 bytes; valid backup follows.
+truncate_only_at_045,truncate,1,45,0,0,0,strict_order,Early TLAST after 45 bytes; no valid copy.
+truncate_at_046,truncate,2,46,76,1,1,strict_order,Early TLAST after 46 of 76 bytes; valid backup follows.
+truncate_only_at_046,truncate,1,46,0,0,0,strict_order,Early TLAST after 46 bytes; no valid copy.
+truncate_at_047,truncate,2,47,76,1,1,strict_order,Early TLAST after 47 of 76 bytes; valid backup follows.
+truncate_only_at_047,truncate,1,47,0,0,0,strict_order,Early TLAST after 47 bytes; no valid copy.
+truncate_at_048,truncate,2,48,76,1,1,strict_order,Early TLAST after 48 of 76 bytes; valid backup follows.
+truncate_only_at_048,truncate,1,48,0,0,0,strict_order,Early TLAST after 48 bytes; no valid copy.
+truncate_at_049,truncate,2,49,76,1,1,strict_order,Early TLAST after 49 of 76 bytes; valid backup follows.
+truncate_only_at_049,truncate,1,49,0,0,0,strict_order,Early TLAST after 49 bytes; no valid copy.
+truncate_at_050,truncate,2,50,76,1,1,strict_order,Early TLAST after 50 of 76 bytes; valid backup follows.
+truncate_only_at_050,truncate,1,50,0,0,0,strict_order,Early TLAST after 50 bytes; no valid copy.
+truncate_at_051,truncate,2,51,76,1,1,strict_order,Early TLAST after 51 of 76 bytes; valid backup follows.
+truncate_only_at_051,truncate,1,51,0,0,0,strict_order,Early TLAST after 51 bytes; no valid copy.
+truncate_at_052,truncate,2,52,76,1,1,strict_order,Early TLAST after 52 of 76 bytes; valid backup follows.
+truncate_only_at_052,truncate,1,52,0,0,0,strict_order,Early TLAST after 52 bytes; no valid copy.
+truncate_at_053,truncate,2,53,76,1,1,strict_order,Early TLAST after 53 of 76 bytes; valid backup follows.
+truncate_only_at_053,truncate,1,53,0,0,0,strict_order,Early TLAST after 53 bytes; no valid copy.
+truncate_at_054,truncate,2,54,76,1,1,strict_order,Early TLAST after 54 of 76 bytes; valid backup follows.
+truncate_only_at_054,truncate,1,54,0,0,0,strict_order,Early TLAST after 54 bytes; no valid copy.
+truncate_at_055,truncate,2,55,76,1,1,strict_order,Early TLAST after 55 of 76 bytes; valid backup follows.
+truncate_only_at_055,truncate,1,55,0,0,0,strict_order,Early TLAST after 55 bytes; no valid copy.
+truncate_at_056,truncate,2,56,76,1,1,strict_order,Early TLAST after 56 of 76 bytes; valid backup follows.
+truncate_only_at_056,truncate,1,56,0,0,0,strict_order,Early TLAST after 56 bytes; no valid copy.
+truncate_at_057,truncate,2,57,76,1,1,strict_order,Early TLAST after 57 of 76 bytes; valid backup follows.
+truncate_only_at_057,truncate,1,57,0,0,0,strict_order,Early TLAST after 57 bytes; no valid copy.
+truncate_at_058,truncate,2,58,76,1,1,strict_order,Early TLAST after 58 of 76 bytes; valid backup follows.
+truncate_only_at_058,truncate,1,58,0,0,0,strict_order,Early TLAST after 58 bytes; no valid copy.
+truncate_at_059,truncate,2,59,76,1,1,strict_order,Early TLAST after 59 of 76 bytes; valid backup follows.
+truncate_only_at_059,truncate,1,59,0,0,0,strict_order,Early TLAST after 59 bytes; no valid copy.
+truncate_at_060,truncate,2,60,76,1,1,strict_order,Early TLAST after 60 of 76 bytes; valid backup follows.
+truncate_only_at_060,truncate,1,60,0,0,0,strict_order,Early TLAST after 60 bytes; no valid copy.
+truncate_at_061,truncate,2,61,76,1,1,strict_order,Early TLAST after 61 of 76 bytes; valid backup follows.
+truncate_only_at_061,truncate,1,61,0,0,0,strict_order,Early TLAST after 61 bytes; no valid copy.
+truncate_at_062,truncate,2,62,76,1,1,strict_order,Early TLAST after 62 of 76 bytes; valid backup follows.
+truncate_only_at_062,truncate,1,62,0,0,0,strict_order,Early TLAST after 62 bytes; no valid copy.
+truncate_at_063,truncate,2,63,76,1,1,strict_order,Early TLAST after 63 of 76 bytes; valid backup follows.
+truncate_only_at_063,truncate,1,63,0,0,0,strict_order,Early TLAST after 63 bytes; no valid copy.
+truncate_at_064,truncate,2,64,76,1,1,strict_order,Early TLAST after 64 of 76 bytes; valid backup follows.
+truncate_only_at_064,truncate,1,64,0,0,0,strict_order,Early TLAST after 64 bytes; no valid copy.
+truncate_at_065,truncate,2,65,76,1,1,strict_order,Early TLAST after 65 of 76 bytes; valid backup follows.
+truncate_only_at_065,truncate,1,65,0,0,0,strict_order,Early TLAST after 65 bytes; no valid copy.
+truncate_at_066,truncate,2,66,76,1,1,strict_order,Early TLAST after 66 of 76 bytes; valid backup follows.
+truncate_only_at_066,truncate,1,66,0,0,0,strict_order,Early TLAST after 66 bytes; no valid copy.
+truncate_at_067,truncate,2,67,76,1,1,strict_order,Early TLAST after 67 of 76 bytes; valid backup follows.
+truncate_only_at_067,truncate,1,67,0,0,0,strict_order,Early TLAST after 67 bytes; no valid copy.
+truncate_at_068,truncate,2,68,76,1,1,strict_order,Early TLAST after 68 of 76 bytes; valid backup follows.
+truncate_only_at_068,truncate,1,68,0,0,0,strict_order,Early TLAST after 68 bytes; no valid copy.
+truncate_at_069,truncate,2,69,76,1,1,strict_order,Early TLAST after 69 of 76 bytes; valid backup follows.
+truncate_only_at_069,truncate,1,69,0,0,0,strict_order,Early TLAST after 69 bytes; no valid copy.
+truncate_at_070,truncate,2,70,76,1,1,strict_order,Early TLAST after 70 of 76 bytes; valid backup follows.
+truncate_only_at_070,truncate,1,70,0,0,0,strict_order,Early TLAST after 70 bytes; no valid copy.
+truncate_at_071,truncate,2,71,76,1,1,strict_order,Early TLAST after 71 of 76 bytes; valid backup follows.
+truncate_only_at_071,truncate,1,71,0,0,0,strict_order,Early TLAST after 71 bytes; no valid copy.
+truncate_at_072,truncate,2,72,76,1,1,strict_order,Early TLAST after 72 of 76 bytes; valid backup follows.
+truncate_only_at_072,truncate,1,72,0,0,0,strict_order,Early TLAST after 72 bytes; no valid copy.
+truncate_at_073,truncate,2,73,76,1,1,strict_order,Early TLAST after 73 of 76 bytes; valid backup follows.
+truncate_only_at_073,truncate,1,73,0,0,0,strict_order,Early TLAST after 73 bytes; no valid copy.
+truncate_at_074,truncate,2,74,76,1,1,strict_order,Early TLAST after 74 of 76 bytes; valid backup follows.
+truncate_only_at_074,truncate,1,74,0,0,0,strict_order,Early TLAST after 74 bytes; no valid copy.
+truncate_at_075,truncate,2,75,76,1,1,strict_order,Early TLAST after 75 of 76 bytes; valid backup follows.
+truncate_only_at_075,truncate,1,75,0,0,0,strict_order,Early TLAST after 75 bytes; no valid copy.
+future_unknown_only,compat,1,26,0,1,1,strict_order,Unknown template can be skipped using MsgSize.
+future_unknown_before_known,compat,1,90,0,1,1,strict_order,Skipping unknown message must preserve following MBO.
+older_schema_v12_mbo,compat,1,76,0,1,1,strict_order,Template 47 wire layout is unchanged in SBE v12.
+random_seed_000,random,82,6228,5164,46,117,strict_order,"Seed 0: reproducible book updates, independent feed drops, duplicates."
+random_seed_001,random,81,5840,5836,45,124,strict_order,"Seed 1: reproducible book updates, independent feed drops, duplicates."
+random_seed_002,random,81,5980,5016,46,113,strict_order,"Seed 2: reproducible book updates, independent feed drops, duplicates."
+random_seed_003,random,91,6860,6736,48,134,strict_order,"Seed 3: reproducible book updates, independent feed drops, duplicates."
+random_seed_004,random,86,5700,5236,46,105,strict_order,"Seed 4: reproducible book updates, independent feed drops, duplicates."
+random_seed_005,random,77,5648,5484,45,124,strict_order,"Seed 5: reproducible book updates, independent feed drops, duplicates."
+random_seed_006,random,82,5832,5520,47,119,strict_order,"Seed 6: reproducible book updates, independent feed drops, duplicates."
+random_seed_007,random,77,5680,5212,45,125,strict_order,"Seed 7: reproducible book updates, independent feed drops, duplicates."
+random_seed_008,random,81,6308,5688,45,127,strict_order,"Seed 8: reproducible book updates, independent feed drops, duplicates."
+random_seed_009,random,86,5552,5304,48,108,strict_order,"Seed 9: reproducible book updates, independent feed drops, duplicates."
+random_seed_010,random,77,4700,5512,44,105,strict_order,"Seed 10: reproducible book updates, independent feed drops, duplicates."
+random_seed_011,random,83,5316,5432,46,108,strict_order,"Seed 11: reproducible book updates, independent feed drops, duplicates."
+random_seed_012,random,82,6152,5360,47,125,strict_order,"Seed 12: reproducible book updates, independent feed drops, duplicates."
+random_seed_013,random,88,6732,5716,47,122,strict_order,"Seed 13: reproducible book updates, independent feed drops, duplicates."
+random_seed_014,random,80,5560,5200,47,119,strict_order,"Seed 14: reproducible book updates, independent feed drops, duplicates."
+random_seed_015,random,89,5908,6456,47,120,strict_order,"Seed 15: reproducible book updates, independent feed drops, duplicates."
+random_seed_016,random,85,5716,5944,46,114,strict_order,"Seed 16: reproducible book updates, independent feed drops, duplicates."
+random_seed_017,random,83,4848,5900,45,110,strict_order,"Seed 17: reproducible book updates, independent feed drops, duplicates."
+random_seed_018,random,79,5212,5672,45,118,strict_order,"Seed 18: reproducible book updates, independent feed drops, duplicates."
+random_seed_019,random,72,5248,4784,44,113,strict_order,"Seed 19: reproducible book updates, independent feed drops, duplicates."
+random_seed_020,random,78,5052,5476,45,116,strict_order,"Seed 20: reproducible book updates, independent feed drops, duplicates."
+random_seed_021,random,87,5752,6180,46,115,strict_order,"Seed 21: reproducible book updates, independent feed drops, duplicates."
+random_seed_022,random,83,4848,6020,43,106,strict_order,"Seed 22: reproducible book updates, independent feed drops, duplicates."
+random_seed_023,random,87,5548,5624,45,101,strict_order,"Seed 23: reproducible book updates, independent feed drops, duplicates."
+random_seed_024,random,88,6260,5908,45,116,strict_order,"Seed 24: reproducible book updates, independent feed drops, duplicates."
+random_seed_025,random,85,5944,5516,46,111,strict_order,"Seed 25: reproducible book updates, independent feed drops, duplicates."
+random_seed_026,random,84,6180,5484,44,115,strict_order,"Seed 26: reproducible book updates, independent feed drops, duplicates."
+random_seed_027,random,86,5360,6096,47,116,strict_order,"Seed 27: reproducible book updates, independent feed drops, duplicates."
+random_seed_028,random,85,5036,5264,46,101,strict_order,"Seed 28: reproducible book updates, independent feed drops, duplicates."
+random_seed_029,random,88,5632,6256,48,119,strict_order,"Seed 29: reproducible book updates, independent feed drops, duplicates."
+random_seed_030,random,84,5832,5912,46,120,strict_order,"Seed 30: reproducible book updates, independent feed drops, duplicates."
+random_seed_031,random,87,5152,5940,46,111,strict_order,"Seed 31: reproducible book updates, independent feed drops, duplicates."
+random_seed_032,random,88,5740,5308,46,101,strict_order,"Seed 32: reproducible book updates, independent feed drops, duplicates."
+random_seed_033,random,78,5016,5832,47,120,strict_order,"Seed 33: reproducible book updates, independent feed drops, duplicates."
+random_seed_034,random,71,5212,4744,42,110,strict_order,"Seed 34: reproducible book updates, independent feed drops, duplicates."
+random_seed_035,random,76,5280,4896,46,111,strict_order,"Seed 35: reproducible book updates, independent feed drops, duplicates."
+random_seed_036,random,77,5320,5052,44,112,strict_order,"Seed 36: reproducible book updates, independent feed drops, duplicates."
+random_seed_037,random,79,6100,4744,45,116,strict_order,"Seed 37: reproducible book updates, independent feed drops, duplicates."
+random_seed_038,random,85,5832,5748,46,117,strict_order,"Seed 38: reproducible book updates, independent feed drops, duplicates."
+random_seed_039,random,81,5080,5196,47,106,strict_order,"Seed 39: reproducible book updates, independent feed drops, duplicates."
+random_seed_040,random,78,5724,5204,45,116,strict_order,"Seed 40: reproducible book updates, independent feed drops, duplicates."
+random_seed_041,random,79,4824,6060,45,113,strict_order,"Seed 41: reproducible book updates, independent feed drops, duplicates."
+random_seed_042,random,82,5556,5476,46,110,strict_order,"Seed 42: reproducible book updates, independent feed drops, duplicates."
+random_seed_043,random,83,5628,5280,43,106,strict_order,"Seed 43: reproducible book updates, independent feed drops, duplicates."
+random_seed_044,random,83,5476,5632,45,106,strict_order,"Seed 44: reproducible book updates, independent feed drops, duplicates."
+random_seed_045,random,87,6116,6376,47,124,strict_order,"Seed 45: reproducible book updates, independent feed drops, duplicates."
+random_seed_046,random,87,6104,5948,48,127,strict_order,"Seed 46: reproducible book updates, independent feed drops, duplicates."
+random_seed_047,random,84,5668,5516,48,116,strict_order,"Seed 47: reproducible book updates, independent feed drops, duplicates."
+random_seed_048,random,82,5712,5440,46,116,strict_order,"Seed 48: reproducible book updates, independent feed drops, duplicates."
+random_seed_049,random,86,5076,5340,46,100,strict_order,"Seed 49: reproducible book updates, independent feed drops, duplicates."
+random_seed_050,random,84,5796,5988,46,123,strict_order,"Seed 50: reproducible book updates, independent feed drops, duplicates."
+random_seed_051,random,86,5584,5312,46,105,strict_order,"Seed 51: reproducible book updates, independent feed drops, duplicates."
+random_seed_052,random,85,6148,5712,45,115,strict_order,"Seed 52: reproducible book updates, independent feed drops, duplicates."
+random_seed_053,random,84,4844,5820,45,102,strict_order,"Seed 53: reproducible book updates, independent feed drops, duplicates."
+random_seed_054,random,83,4992,4996,46,96,strict_order,"Seed 54: reproducible book updates, independent feed drops, duplicates."
+random_seed_055,random,82,5752,5600,48,125,strict_order,"Seed 55: reproducible book updates, independent feed drops, duplicates."
+random_seed_056,random,85,6020,5800,47,120,strict_order,"Seed 56: reproducible book updates, independent feed drops, duplicates."
+random_seed_057,random,79,5636,5248,46,117,strict_order,"Seed 57: reproducible book updates, independent feed drops, duplicates."
+random_seed_058,random,85,6232,6268,47,129,strict_order,"Seed 58: reproducible book updates, independent feed drops, duplicates."
+random_seed_059,random,85,5672,5628,47,118,strict_order,"Seed 59: reproducible book updates, independent feed drops, duplicates."
+random_seed_060,random,91,5784,6132,48,114,strict_order,"Seed 60: reproducible book updates, independent feed drops, duplicates."
+random_seed_061,random,85,6064,5596,45,109,strict_order,"Seed 61: reproducible book updates, independent feed drops, duplicates."
+random_seed_062,random,84,5396,5708,46,110,strict_order,"Seed 62: reproducible book updates, independent feed drops, duplicates."
+random_seed_063,random,81,6068,5208,47,118,strict_order,"Seed 63: reproducible book updates, independent feed drops, duplicates."
+random_seed_064,random,80,5484,5436,44,111,strict_order,"Seed 64: reproducible book updates, independent feed drops, duplicates."
+random_seed_065,random,78,4928,5240,45,104,strict_order,"Seed 65: reproducible book updates, independent feed drops, duplicates."
+random_seed_066,random,87,5404,6528,45,115,strict_order,"Seed 66: reproducible book updates, independent feed drops, duplicates."
+random_seed_067,random,75,5012,5128,43,104,strict_order,"Seed 67: reproducible book updates, independent feed drops, duplicates."
+random_seed_068,random,81,4884,5712,45,108,strict_order,"Seed 68: reproducible book updates, independent feed drops, duplicates."
+random_seed_069,random,78,5124,5404,44,109,strict_order,"Seed 69: reproducible book updates, independent feed drops, duplicates."
+random_seed_070,random,76,5056,5520,45,117,strict_order,"Seed 70: reproducible book updates, independent feed drops, duplicates."
+random_seed_071,random,79,4892,5392,47,108,strict_order,"Seed 71: reproducible book updates, independent feed drops, duplicates."
+random_seed_072,random,81,5128,5868,47,119,strict_order,"Seed 72: reproducible book updates, independent feed drops, duplicates."
+random_seed_073,random,83,5708,5200,46,105,strict_order,"Seed 73: reproducible book updates, independent feed drops, duplicates."
+random_seed_074,random,81,5284,5472,46,114,strict_order,"Seed 74: reproducible book updates, independent feed drops, duplicates."
+random_seed_075,random,78,4148,6300,44,113,strict_order,"Seed 75: reproducible book updates, independent feed drops, duplicates."
+random_seed_076,random,79,5444,5520,45,118,strict_order,"Seed 76: reproducible book updates, independent feed drops, duplicates."
+random_seed_077,random,76,5412,5884,46,123,strict_order,"Seed 77: reproducible book updates, independent feed drops, duplicates."
+random_seed_078,random,82,6032,5600,47,120,strict_order,"Seed 78: reproducible book updates, independent feed drops, duplicates."
+random_seed_079,random,86,5552,6064,48,115,strict_order,"Seed 79: reproducible book updates, independent feed drops, duplicates."
+random_seed_080,random,85,5404,6056,47,111,strict_order,"Seed 80: reproducible book updates, independent feed drops, duplicates."
+random_seed_081,random,83,5796,6192,45,123,strict_order,"Seed 81: reproducible book updates, independent feed drops, duplicates."
+random_seed_082,random,90,5552,6248,47,116,strict_order,"Seed 82: reproducible book updates, independent feed drops, duplicates."
+random_seed_083,random,84,6576,5448,46,123,strict_order,"Seed 83: reproducible book updates, independent feed drops, duplicates."
+random_seed_084,random,89,6300,6264,47,124,strict_order,"Seed 84: reproducible book updates, independent feed drops, duplicates."
+random_seed_085,random,82,5708,5284,45,109,strict_order,"Seed 85: reproducible book updates, independent feed drops, duplicates."
+random_seed_086,random,90,6140,6020,46,117,strict_order,"Seed 86: reproducible book updates, independent feed drops, duplicates."
+random_seed_087,random,87,5940,5672,45,110,strict_order,"Seed 87: reproducible book updates, independent feed drops, duplicates."
+random_seed_088,random,84,6112,6192,46,130,strict_order,"Seed 88: reproducible book updates, independent feed drops, duplicates."
+random_seed_089,random,80,5352,4848,45,105,strict_order,"Seed 89: reproducible book updates, independent feed drops, duplicates."
+random_seed_090,random,82,6432,6000,45,128,strict_order,"Seed 90: reproducible book updates, independent feed drops, duplicates."
+random_seed_091,random,82,6184,5448,47,128,strict_order,"Seed 91: reproducible book updates, independent feed drops, duplicates."
+random_seed_092,random,76,5756,4860,45,118,strict_order,"Seed 92: reproducible book updates, independent feed drops, duplicates."
+random_seed_093,random,78,5168,5520,43,108,strict_order,"Seed 93: reproducible book updates, independent feed drops, duplicates."
+random_seed_094,random,89,6736,6228,47,128,strict_order,"Seed 94: reproducible book updates, independent feed drops, duplicates."
+random_seed_095,random,82,4688,5464,48,107,strict_order,"Seed 95: reproducible book updates, independent feed drops, duplicates."
+stress_4096_packets,stress,7027,620568,624804,3896,13715,strict_order,"Seed 96: reproducible book updates, independent feed drops, duplicates."

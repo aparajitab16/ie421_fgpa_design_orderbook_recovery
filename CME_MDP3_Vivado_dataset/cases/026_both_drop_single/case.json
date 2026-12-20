@@ -1,0 +1,21 @@
+{
+  "case": "026_both_drop_single",
+  "category": "ab",
+  "description": "Part 2 sees 100 then 102; 101 is absent.",
+  "rx_datagrams": 4,
+  "feed_a_words": 152,
+  "feed_b_words": 152,
+  "expected_words": 2,
+  "expected_packets": 2,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [
+    100,
+    102
+  ],
+  "missing_ranges_between_received": [
+    [
+      101,
+      101
+    ]
+  ]
+}

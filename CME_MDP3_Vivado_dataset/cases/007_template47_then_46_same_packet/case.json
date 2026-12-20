@@ -1,0 +1,15 @@
+{
+  "case": "007_template47_then_46_same_packet",
+  "category": "normal",
+  "description": "MBO-only then MBP-only within one CME event.",
+  "rx_datagrams": 1,
+  "feed_a_words": 140,
+  "feed_b_words": 0,
+  "expected_words": 1,
+  "expected_packets": 1,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [
+    100
+  ],
+  "missing_ranges_between_received": []
+}

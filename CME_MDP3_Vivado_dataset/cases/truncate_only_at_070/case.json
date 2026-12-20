@@ -1,0 +1,13 @@
+{
+  "case": "truncate_only_at_070",
+  "category": "truncate",
+  "description": "Early TLAST after 70 bytes; no valid copy.",
+  "rx_datagrams": 1,
+  "feed_a_words": 70,
+  "feed_b_words": 0,
+  "expected_words": 0,
+  "expected_packets": 0,
+  "comparison": "strict_order",
+  "expected_packet_seq_arrival_order": [],
+  "missing_ranges_between_received": []
+}
